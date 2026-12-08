@@ -127,7 +127,10 @@ export class Game {
   clone() { return Game.restore(this.snapshot()); }
   /** Hash of the sim snapshot (the action log excluded, so the same state hashes the same however it was reached). */
   hash() {
-    const { log, undo, bc, bx, ...rest } = this.s;
+    // exportsAnnounced and stats.lineExports only time the Conductor's "first exports" line: left out, so the
+    // recorded solutions' hashes still hold
+    const { log, undo, bc, bx, exportsAnnounced, ...rest } = this.s;
+    if (rest.stats && 'lineExports' in rest.stats) { const { lineExports, ...st } = rest.stats; rest.stats = st; }
     return hashValue({ ...rest, undo: undo ? { until: undo.until, refund: undo.refund } : null, backlog: this.backlogList() });
   }
   /** Non-zero backlogs as a flat [key, value, ...] list in key order (exports keyed -1 - station). */
@@ -355,6 +358,7 @@ export class Game {
     s.money += b[1]; s.stats.fares += b[1]; s.stats.delivered += b[0];
     this._arr = b;
     this.emitDeliveries();
+    if (b[2] > 0) s.stats.lineExports = (s.stats.lineExports || 0) + b[2]; // exports a line the player built carried in
     this.toYard(b[2]);
     this._arrivedThisTick = true;
   }
@@ -492,7 +496,11 @@ export class Game {
     s.yard -= n;
     s.launches.push([s.time, n]);
     while (s.launches.length > 12) s.launches.shift();
-    const firstExports = s.stats.launched <= 0 && n > 0;
+    // the Conductor's "first exports" line waits for goods a player's line carried to the Terminal, not the
+    // Terminal's own district (which exports by itself from the start). Older saves had it at their first launch.
+    if (s.exportsAnnounced === undefined) s.exportsAnnounced = s.stats.launched > 0;
+    const firstExports = !s.exportsAnnounced && n > 0 && (s.stats.lineExports || 0) > 0;
+    if (firstExports) s.exportsAnnounced = true;
     s.stats.launched += n;
     const fee = n * SIM.freightFee * this.incomeMult(); s.money += fee; s.stats.freight += fee;
     let next = s.time + this.departureInterval();
