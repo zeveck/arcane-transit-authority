@@ -42,6 +42,7 @@
 36. (change) `The "through the core" in the opening and when I build my first train is confusing because it's so automatic. It looks like a the earth train just turns into a fire train and back with no need to move products between trains. Why was it free?`
 37. (change) `Two other notes. It's slightly odd that the first time through the Surface route is the cheapest option. If you always just demolish buildings for the cheapest route, why do the rest? We don't want to "show off the game's best moment" five minutes in. It SHOULD be expensive. It almost feels like something you'd want a small project planning concept for, but that's probably too much. It feels like this prices should be in billions of dollars or something to fit the cost of leveling blocks of buildings and boring through earth, setting up magickal trains, etc. Consider, improve, and publish.`
 38. (fix, 2026-12-08) `/gamegen:gamegen --fix all --publish --no-confirm --out arcane-transit-authority` — #1: The Conductor announces first exports before anything reaches the Terminal (https://github.com/zeveck/arcane-transit-authority/issues/1)
+39. (change, 2026-12-11) `--gamepad` (the owner: "Do --gamepad everywhere")
 
 ## Settings
 
@@ -51,6 +52,7 @@
 - Scope: large (judged from the request: many train types, tech tree, meta-progression, disasters)
 - Budget: **$50** (request 32), of which ≈ $7.58 already spent on mock pictures → ≈ $42.42 left for the build
 - Rounds: 2
+- Gamepad: yes
 - Feedback: on (Report a bug button; Ctrl+Shift+F)
 - Art sheet: https://synapticnoise.com/plans/arcane-transit-authority/art/ (pictures and sound linked from the live game; built from .gamegen/art-sheet/manifest.json)
 - Publish at the end: yes, --no-confirm (domain synapticnoise.com, gallery zeveck/synapticnoise, making-of on, from .env)
@@ -77,3 +79,5 @@
 - [x] Requests 35–37 (change, 2026-11-22): whole outlines; money shown in $M/$B (fmt.js); no free crossing (Charter I founding, no mandate); tutorial rebuilt around planning, saving for and building the crossing (own start money $7.8B, no debt, no early disasters; crossing affordable ~8:30, Quota I 12–13:30 by real play); Plan it for any card with a project chip and waiting exports; honest cards (DEMOLITION by density, red demolition-loss line, net exports, sweep card gate); Core Exchange hand-off in the cinematic, title and Ride on through. Reviewed by Player + Builder first. Tests 53/53, verify 7/7, sweep 84/84 with the card gate, start hashes 43/43, 7×2 browser replays PASS. Published.
 - [x] 9. Wrap up: social card + GitHub preview + 8 README screenshots; README with the making-of; Pages workflow; published 2026-11-21 at https://arcanetransitauthority.synapticnoise.com (repo zeveck/arcane-transit-authority, public; DNS CNAME added at GoDaddy; HTTPS on); added to the top of synapticnoise.com; plans card → Published with Plan/Design/Art/Play; shared design page updated (claude.ai link unchanged).
 - [x] Request 38 (fix #1, 2026-12-08): the Conductor's first-exports line waits for exports a player's line carried to the Terminal (s.stats.lineExports, s.exportsAnnounced; old saves count it as said; both kept out of hash()). 698a8b4. Node replay of all 7 solutions: hashes match; line now at 630 s in Charter I (was 30 s), 60–90 s elsewhere. Fresh review: no defects. pages.yml moved to the two-job template. Published; issue closed by the push.
+- [x] Request 39 (change, 2026-12-11): the whole game on a controller alone (`game/src/gamepad.js`, `game/src/padplay.js`): a cursor in the middle of the globe, spun under by the stick, jumped between places by the d-pad, picking through the game's own tap(). All 7 recorded terms replayed by pretend controller and again by mouse and keyboard: every hash matches.
+- [x] Published request 39 (2026-12-11).

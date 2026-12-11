@@ -9,6 +9,7 @@ import { CHARTERS, REGIONS, GREEN, TECH_BRANCHES, TECH, DISASTERS } from './tuni
 import { esc } from './menus.js';
 import * as audio from './audio.js';
 import { fmtMoney, fmtRate } from './fmt.js';
+import { kp, btns, padOn } from './gamepad.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const money = (v) => fmtMoney(v);
@@ -43,25 +44,25 @@ export class Hud {
         </button>
         <div class="tb-cell tb-timer" title="Audit deadline"><span class="ic-wrap">${icon('timer')}</span><span class="num" data-k="timer">45:00</span><span class="sub" data-k="charter">Charter I</span></div>
         <span class="spacer"></span>
-        <button class="icon-btn" data-act="pause" title="Pause (Space)" aria-label="Pause">${icon('pause')}</button>
-        <button class="icon-btn speed-btn" data-act="speed" title="Speed (F)" aria-label="Speed"><span class="num" data-k="speed">1x</span></button>
-        <button class="icon-btn" data-act="menu" title="Menu (Esc)" aria-label="Menu">${icon('menu')}</button>
+        <button class="icon-btn" data-act="pause" title="Pause (Space)" aria-label="Pause"><span class="pb-ic">${icon('pause')}</span>${btns('{create}')}</button>
+        <button class="icon-btn speed-btn" data-act="speed" title="Speed (F)" aria-label="Speed"><span class="num" data-k="speed">1x</span>${btns('{l1}')}</button>
+        <button class="icon-btn" data-act="menu" title="Menu (Esc)" aria-label="Menu">${icon('menu')}${btns('{options}')}</button>
       </div>
       <div class="plan-chip" hidden><button class="pc-main" data-act="plan-show" title="The planned project (click to show it)"><span class="pc-ic">${icon('pin')}</span><span class="pc-txt"><b data-k="pc-name"></b> <span class="num" data-k="pc-money"></span><span class="pc-eta" data-k="pc-eta"></span><span class="pc-held" data-k="pc-held"></span></span></button><button class="btn small primary pc-build" data-act="plan-build" hidden>Build</button><button class="icon-btn small" data-act="plan-cancel" aria-label="Cancel the plan" title="Cancel the plan">${icon('close')}</button></div>
       <button class="limit-chip" data-act="limit" hidden title="The current limit on exports (click to show it)">${icon('warning')}<span data-k="limit"></span></button>
-      <div class="route-banner" hidden><span data-k="rb-text"></span><button class="btn small" data-act="places">${icon('places')}Pick from list</button><button class="icon-btn small" data-act="cancel" aria-label="Cancel (Esc)">${icon('close')}</button></div>
+      <div class="route-banner" hidden><span data-k="rb-text"></span><button class="btn small" data-act="places">${icon('places')}Pick from list${kp('', '{left}')}</button><button class="icon-btn small" data-act="cancel" aria-label="Cancel (Esc)">${icon('close')}</button></div>
       <div class="ms-chips"></div>
       <div class="dispatches"></div>
       <div class="disaster" hidden></div>
       <div class="right-col"></div>
       <div class="toolbar"></div>
       <div class="toasts"></div>
-      <div class="undo-toast" hidden><span>Built.</span><button class="btn small" data-act="undo">${icon('undo')}Undo <kbd>Ctrl+Z</kbd></button><span class="undo-time num"></span></div>
+      <div class="undo-toast" hidden><span>Built.</span><button class="btn small" data-act="undo">${icon('undo')}Undo ${kp('<kbd>Ctrl+Z</kbd>', '{l3}')}</button><span class="undo-time num"></span></div>
       <div class="tooltip" hidden></div>
       <div class="ride-banner" hidden></div>
-      <div class="letterbox" hidden><div></div><div></div><span class="skip">Esc to skip</span></div>
+      <div class="letterbox" hidden><div></div><div></div><span class="skip">${kp('Esc to skip', '{bottom} Skip')}</span></div>
       <div class="cine-caption" hidden></div>
-      <div class="paused-badge" hidden>${icon('pause')}Paused · Space to resume</div>
+      <div class="paused-badge" hidden>${icon('pause')}Paused · ${kp('Space to resume', '{create} Resume')}</div>
     `;
     this.root.addEventListener('click', (e) => this.onClick(e));
     this.root.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -121,7 +122,7 @@ export class Hud {
     const g = this.game; const p = g.isPaused() && g.pauseReasons.has('user');
     this.set('speed', `${g.speed()}x`);
     const pb = this.root.querySelector('[data-act=pause]'); const want = p ? 'play' : 'pause';
-    if (pb.dataset.ic !== want) { pb.dataset.ic = want; pb.innerHTML = icon(want); pb.title = p ? 'Resume (Space)' : 'Pause (Space)'; }
+    if (pb.dataset.ic !== want) { pb.dataset.ic = want; pb.querySelector('.pb-ic').innerHTML = icon(want); pb.title = p ? 'Resume (Space)' : 'Pause (Space)'; }
     this.root.querySelector('.paused-badge').hidden = !p;
   }
   updateMute() {}
@@ -133,7 +134,7 @@ export class Hud {
     const key = vis.join(',');
     if (tb.dataset.key === key) return;
     tb.dataset.key = key;
-    tb.innerHTML = TOOLS.filter(([id]) => vis.includes(id)).map(([id, ic, label, k]) => `<button class="tool" data-tool="${id}" title="${label}${k ? ` (${k})` : ''}">${icon(ic)}<span>${label}</span>${k ? `<kbd>${k}</kbd>` : ''}</button>`).join('');
+    tb.innerHTML = TOOLS.filter(([id]) => vis.includes(id)).map(([id, ic, label, k]) => `<button class="tool" data-tool="${id}" title="${label}${k ? ` (${k})` : ''}">${icon(ic)}<span>${label}</span>${k ? `<kbd>${k}</kbd>` : ''}${id === 'places' ? btns('{left}') : id === 'xray' ? btns('{r3}') : ''}</button>`).join('');
     tb.querySelectorAll('.tool').forEach((b, i) => { b.style.animationDelay = `${i * 0.03}s`; });
     this.updateTool(); this.updateToggles();
   }
@@ -143,7 +144,7 @@ export class Hud {
     this.root.querySelectorAll('.tool').forEach((b) => b.classList.toggle('on', b.dataset.tool === t || (b.dataset.tool === 'flow' && this.game.flow) || (b.dataset.tool === 'xray' && this.game.xrayUser)));
     if (t === 'green') this.openGreenPicker(); else this.closePanel('green');
     if (t === 'station') this.openStationPicker(); else this.closePanel('stationTool');
-    if (t === 'demolish') this.toast('Demolish: click a district, or drag across several. Right-click or Esc to stop.', 'info', 'tool');
+    if (t === 'demolish') this.toast(padOn() ? 'Demolish: pick a district, or hold the button and sweep across several.' : 'Demolish: click a district, or drag across several. Right-click or Esc to stop.', 'info', 'tool');
   }
   updateToggles() {
     this.root.querySelectorAll('.tool').forEach((b) => {
@@ -218,7 +219,7 @@ export class Hud {
     const html = `${this.head('Route cards', 'route')}
       <div class="rp-sub">${esc(g.placeLabel(g.route.a))} <span class="arrow">${icon('next')}</span> ${esc(g.placeLabel(g.route.b))}</div>
       <div class="cards">${cards.map((c, i) => this.cardHtml(c, i)).join('')}</div>
-      <div class="rp-hint">Hover or click a card to preview it on the globe; <b>Build</b> (or <kbd>Enter</kbd>) builds it, <b>Plan it</b> pins it to save up for. <kbd>Tab</kbd> shows details.</div>`;
+      <div class="rp-hint">${kp('Hover or click a card to preview it on the globe; <b>Build</b> (or <kbd>Enter</kbd>) builds it, <b>Plan it</b> pins it to save up for. <kbd>Tab</kbd> shows details.', 'Move to a card to preview it on the globe. {bottom} builds it, {left} plans it (pins it to save up for), {top} shows its details.')}</div>`;
     const el = this.openPanel('cards', html);
     el.querySelectorAll('.rcard').forEach((cEl) => {
       const i = +cEl.dataset.i;
@@ -268,7 +269,7 @@ export class Hud {
           ${c.bestAt ? `<li class="best">${esc(c.bestAt)}</li>` : ''}
         </ul>
       </div>
-      <div class="rc-foot"><button class="rc-more" aria-label="Details">${icon('down')} Details</button><span class="spacer"></span>${plan ? '<span class="rc-planned">Planned</span>' : `<button class="btn small" data-plan title="Pin this card: its ghost stays on the globe and a chip counts the money down">${icon('pin')}Plan it</button>`}<button class="btn small primary" data-build ${afford ? '' : 'disabled title="Not enough money yet: Plan it to save up"'}>Build</button></div>
+      <div class="rc-foot"><button class="rc-more" aria-label="Details">${icon('down')} Details</button><span class="spacer"></span>${plan ? '<span class="rc-planned">Planned</span>' : `<button class="btn small" data-plan title="Pin this card: its ghost stays on the globe and a chip counts the money down">${icon('pin')}Plan it${kp('', '{left}')}</button>`}<button class="btn small primary" data-build ${afford ? '' : 'disabled title="Not enough money yet: Plan it to save up"'}>Build${kp('', '{bottom}')}</button></div>
     </div>`;
   }
   /** Every card says what it does for exports: the gain, and why it's nothing (or next to nothing) when it is. */
@@ -302,7 +303,7 @@ export class Hud {
     const g = this.game; const b = $('.route-banner', this.root);
     const show = g.playing && g.tool === 'route' && g.route.a != null && !g.route.cards;
     b.hidden = !show;
-    if (show) this.set('rb-text', `A: ${g.placeLabel(g.route.a)}. Now click place\u00a0B.`);
+    if (show) { const t = `A: ${esc(g.placeLabel(g.route.a))}. Now ${kp('click', 'pick')} place\u00a0B.`; if (this.lastVals['rb-text'] !== t) { this.lastVals['rb-text'] = t; b.querySelector('[data-k="rb-text"]').innerHTML = t; } }
     this.stackBanners();
     this.updateMarkers();
   }
@@ -369,7 +370,7 @@ export class Hud {
       </div>
       <div class="row trains-row"><span>Trains</span><button class="icon-btn small" data-a="rm" aria-label="Remove a train (−)">${icon('minus')}</button><b class="num">${l.trains}</b><button class="icon-btn small" data-a="add" aria-label="Add a train (+)">${icon('plus')}</button><span class="sub">× ${l.cars} cars</span></div>
       <div class="row wrap" style="margin-top:10px">
-        <button class="btn small" data-a="ride">${icon('ride')}Ride <kbd>C</kbd></button>
+        <button class="btn small" data-a="ride">${icon('ride')}Ride ${kp('<kbd>C</kbd>')}</button>
         ${l.broken ? `<button class="btn small primary" data-a="repair">${icon('wrench')}Repair ${money(l.broken.cost || 0)}</button>` : ''}
         ${!l.broken ? `<button class="btn small" data-a="${l.closed || !l.open ? 'open' : 'close'}">${l.closed || !l.open ? 'Reopen' : 'Close line'}</button>` : ''}
         <button class="btn small" data-a="fly">${icon('eye')}Show</button>
@@ -422,7 +423,7 @@ export class Hud {
         <div><span>Served</span><b>${c.served ? 'Yes' : 'No'}</b></div>
         ${c.priority ? `<div><span>Priority</span><b>×1.5 exports</b></div>` : ''}
       </div>
-      <div class="rp-hint">Pinned as route end A. Click another place for B.</div>`;
+      <div class="rp-hint">Pinned as route end A. ${kp('Click', 'Pick')} another place for B.</div>`;
     this.openPanel('cell', html, { id });
   }
 
@@ -514,7 +515,7 @@ export class Hud {
     if (!stations.some((s) => s.kind === 'core')) for (const x of g.sim.stations()) if (x.kind === 'core') stations.push({ station: x.id, cell: x.cell, kind: 'core', layers: x.layers });
     const lines = g.sim.lines();
     const html = `${this.head('Places', 'places')}
-      <div class="rp-hint">${g.tool === 'route' ? (g.route.a == null ? 'Click a place to pin it as route end A.' : 'Click a place for route end B.') : 'Click a place to fly there.'}</div>
+      <div class="rp-hint">${kp('Click', 'Pick')} ${g.tool === 'route' ? (g.route.a == null ? 'a place to pin it as route end A.' : 'a place for route end B.') : 'a place to fly there.'}</div>
       <div class="places">
         <h4>Warp Terminal</h4>${row('Warp Terminal', 'terminal', TYPE_COLORS.deep, { station: p.terminal.station, cell: p.terminal.cell })}
         ${p.priority?.length ? `<h4>Priority districts</h4>${p.priority.map((c) => row(c.name || g.cellName(c.cell ?? c), 'diamond', '#ffd9a0', { cell: c.cell ?? c }, `${REGIONS[g.cells[c.cell ?? c].areaId]?.name || ''} · ×1.5 exports`)).join('')}` : ''}
@@ -541,7 +542,7 @@ export class Hud {
     const g = this.game; const pr = CHARTERS[g.sim?.s.charter]?.price || 1;
     const opts = [['grove', 'grove', 'Tree grove', GREEN.grove.price, '+5% to neighbours'], ['park', 'park', 'Park', GREEN.park.price, '+10% to neighbours'], ['attraction', 'wheel', 'Attraction', GREEN.attraction.price, '+30% within 2 cells; next to a line']];
     const html = `${this.head('Green', 'green')}
-      <div class="rp-hint">Click a cleared district (outlined green).</div>
+      <div class="rp-hint">${kp('Click', 'Pick')} a cleared district (outlined green).</div>
       <div class="pick-list">${opts.map(([k, ic, n, p, t]) => `<button class="pick ${g.greenKind === k ? 'on' : ''}" data-k="${k}">${icon(ic)}<span><b>${n}</b> <span class="num">${money(p * pr)}</span><br><span class="sub">${t}</span></span></button>`).join('')}</div>
       <div class="looks" ${g.greenKind === 'attraction' ? '' : 'hidden'}>${[['wheel', 'Giant Wheel'], ['fountain', 'Fountain Plaza'], ['monument', 'Monument to the Engineers']].map(([k, n]) => `<button class="chip ${(g.greenLook || 'wheel') === k ? 'on' : ''}" data-look="${k}">${icon(k)}${n}</button>`).join('')}</div>`;
     const el = this.openPanel('green', html);
@@ -553,7 +554,7 @@ export class Hud {
     const g = this.game;
     const kinds = ['surface', 'sky', 'water', 'earth', 'space'];
     const html = `${this.head('Place a station', 'station')}
-      <div class="rp-hint">Pick a kind, then click one of the lit cells. Sky Ports need a peak, Sea Stations the sea, Space Elevators the ring's reach.</div>
+      <div class="rp-hint">Pick a kind, then ${kp('click ', '')}one of the lit cells. Sky Ports need a peak, Sea Stations the sea, Space Elevators the ring's reach.</div>
       <div class="pick-list">${kinds.map((k) => { const lock = g.sim?.stationLayerLocked?.(k); return `<button class="pick ${g.stationKind === k ? 'on' : ''}" data-k="${k}" ${lock ? `disabled title="Needs ${lock} (Tech)"` : ''}><span style="color:${TYPE_COLORS[k]}">${icon(lock ? 'lock' : k)}</span><span><b>${TYPE_NAMES[k]}</b>${lock ? `<br><span class="sub">Needs ${esc(lock)} (Tech)</span>` : ''}</span></button>`; }).join('')}</div>`;
     const el = this.openPanel('stationTool', html);
     el.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { if (b.disabled) return; g.stationKind = b.dataset.k; audio.sfx('ui-click'); this.openStationPicker(); g.outlineToolTargets(); }; });
@@ -562,8 +563,8 @@ export class Hud {
   openMore() {
     const g = this.game; audio.sfx('ui-click');
     const html = `${this.head('More', 'more')}
-      <div class="pick-list"><button class="pick" data-a="station">${icon('station')}<span><b>Station tool</b> <kbd>B</kbd><br><span class="sub">Place a station by hand</span></span></button></div>
-      <h4 style="margin:12px 0 2px">Layers</h4><div class="sub" style="margin-bottom:6px">Show or hide each type: <kbd>Shift+1</kbd> … <kbd>Shift+7</kbd></div>
+      <div class="pick-list"><button class="pick" data-a="station">${icon('station')}<span><b>Station tool</b> ${kp('<kbd>B</kbd>')}<br><span class="sub">Place a station by hand</span></span></button></div>
+      <h4 style="margin:12px 0 2px">Layers</h4><div class="sub" style="margin-bottom:6px">Show or hide each type${kp(': <kbd>Shift+1</kbd> … <kbd>Shift+7</kbd>')}</div>
       <div class="layers"></div>`;
     const el = this.openPanel('layers', html);
     el.querySelector('[data-a=station]').onclick = () => g.setTool('station');
@@ -578,7 +579,7 @@ export class Hud {
   // ------------------------------------------------------------------ milestones
   buildMilestones() {
     const box = $('.ms-chips', this.root); const ms = this.game.sim.milestones();
-    box.innerHTML = `<div class="ms-head">Milestones <kbd>K</kbd></div>` + ms.map((m) => `<div class="ms-chip" data-id="${m.id}" title="${esc(m.text)} · bonus: ${esc(m.bonus)}"><span class="ms-ic">${icon('card')}</span><span class="ms-txt"><b>${esc(m.name)}</b><span class="ms-goal">${esc(m.text)}</span><span class="ms-bonus">${esc(m.bonus)}</span></span><span class="ms-bar"><span></span></span></div>`).join('');
+    box.innerHTML = `<div class="ms-head">Milestones ${kp('<kbd>K</kbd>')}</div>` + ms.map((m) => `<div class="ms-chip" data-id="${m.id}" title="${esc(m.text)} · bonus: ${esc(m.bonus)}"><span class="ms-ic">${icon('card')}</span><span class="ms-txt"><b>${esc(m.name)}</b><span class="ms-goal">${esc(m.text)}</span><span class="ms-bonus">${esc(m.bonus)}</span></span><span class="ms-bar"><span></span></span></div>`).join('');
     box.classList.toggle('open', !!this.msOpen);
     this.updateMilestones();
   }
@@ -614,8 +615,8 @@ export class Hud {
       html = `<img src="assets/portraits/juno.png" alt="" class="portrait"><div class="dz-body"><b>${esc(w.name)} in ${Math.ceil(w.secondsLeft)} s!</b><span>${esc(this.disasterTargetText(w))}</span>
         <span class="dz-help">Brace: pay now and the hit does less damage${w.canReroute ? '. Reroute (free): close the line now so no rider is lost' : ''}.</span>
         <div class="row"><button class="btn small" data-d="show">${icon('eye')}Show me</button>
-        <button class="btn small" data-d="brace" title="Pay now and the hit does less damage" ${w.braced ? 'disabled' : ''}>${icon('shield')}Brace ${money(w.bracePrice || 0)} <kbd>1</kbd></button>
-        <button class="btn small" data-d="reroute" ${w.canReroute && !w.rerouted ? '' : 'disabled'}>${icon('reroute')}Reroute <kbd>2</kbd></button></div></div>`;
+        <button class="btn small" data-d="brace" title="Pay now and the hit does less damage" ${w.braced ? 'disabled' : ''}>${icon('shield')}Brace ${money(w.bracePrice || 0)} ${kp('<kbd>1</kbd>')}</button>
+        <button class="btn small" data-d="reroute" ${w.canReroute && !w.rerouted ? '' : 'disabled'}>${icon('reroute')}Reroute ${kp('<kbd>2</kbd>')}</button>${btns('{top}')}</div></div>`;
       const cells = this.targetCells(w);
       g.G.city.outlineCells('disaster', cells, '#ff6f91', { pulse: true, lift: 2 });
     } else if (d.broken?.length || d.flare || d.ringSlow || d.blackoutUntil) {
@@ -633,7 +634,7 @@ export class Hud {
         <div class="row">${d.repairAllPrice ? `<button class="btn small primary" data-d="repairAll">${icon('wrench')}Repair all ${money(d.repairAllPrice)}</button>` : ''}
         ${d.flare ? `<button class="btn small" data-d="coolant">Coolant Dump ${money(500 * (CHARTERS[g.sim.s.charter]?.price || 1))}</button>` : ''}
         ${d.blackoutUntil ? `<button class="btn small" data-d="restorePower">Restore Power ${money(300 * (CHARTERS[g.sim.s.charter]?.price || 1))}</button>` : ''}
-        <button class="btn small" data-d="dismiss">Later</button></div></div>`;
+        <button class="btn small" data-d="dismiss">Later</button>${btns('{top}')}</div></div>`;
       g.G.city.outlineCells('disaster', null);
     } else { this.damageDismissed = null; this.disasterClear(); return; }
     if (box.dataset.html !== html) {
@@ -736,7 +737,7 @@ export class Hud {
     if (!l) { b.hidden = true; b.classList.remove('through'); return; }
     b.hidden = false; this.stackBanners();
     b.classList.toggle('through', through);
-    b.innerHTML = `${icon('ride')}Riding the ${esc(this.game.lineName(l))} · ${through ? '<button class="btn small primary" data-act="through">Ride on through <kbd>Enter</kbd></button> · ' : ''}any other input exits`;
+    b.innerHTML = `${icon('ride')}Riding the ${esc(this.game.lineName(l))} · ${through ? `<button class="btn small primary" data-act="through">Ride on through ${kp('<kbd>Enter</kbd>', '{bottom}')}</button> · ` : ''}any other input exits`;
   }
   setCinematic(on) { $('.letterbox', this.root).hidden = !on; this.root.classList.toggle('cine', on); if (!on) this.caption(null); }
 

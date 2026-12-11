@@ -4,6 +4,8 @@ import { createRenderer, createSky, createEnvironment, createLights, loadTex, se
 import { City } from './city.js';
 import { OrbitCam, ZOOM, vecLatLon } from './camera.js';
 import { Input } from './input.js';
+import { pad, padOn } from './gamepad.js';
+import { PadPlay } from './padplay.js';
 import { XRAY, setClipDir } from './xray.js';
 import * as audio from './audio.js';
 import * as save from './save.js';
@@ -120,8 +122,9 @@ async function boot() {
 
   bootMark('render');
   G.input = new Input(canvas, inputHandlers);
+  if (G.game) G.pad = new PadPlay(G, inputHandlers);
   setupReport();
-  installDebug(G, { logFrame, screenName, step, perf, setQuality });
+  installDebug(G, { logFrame, screenName, step, perf, setQuality, input: () => ({ input: padOn() ? 'gamepad' : 'keyboard', pad: pad.connected ? pad.id : null }) });
   requestAnimationFrame(frame);
 
   // crossfade loading → title
@@ -365,7 +368,7 @@ function pauseAction(act) {
 function setupReport() {
   window.gameReport?.setup?.({
     game: 'Arcane Transit Authority', key: 'arcane-transit-authority', visibility: 'on',
-    state: () => { try { const s = window.__game.state(); return { screen: s.screen, charter: s.charter, region: s.region, time: s.time, money: s.money, throughput: s.throughput, stations: s.stations?.length ?? s.stations, lines: s.lines?.length ?? s.lines }; } catch { return {}; } },
+    state: () => { try { const s = window.__game.state(); return { screen: s.screen, input: s.input, charter: s.charter, region: s.region, time: s.time, money: s.money, throughput: s.throughput, stations: s.stations?.length ?? s.stations, lines: s.lines?.length ?? s.lines }; } catch { return {}; } },
     pause: () => { if (G.screen === 'play' && !isShown('pause')) openPause(); },
     grab: () => new Promise((r) => { renderer.render(scene, camera); canvas.toBlob(r, 'image/png'); }),
     releaseAll: () => G.input?.releaseAll(),
@@ -475,6 +478,7 @@ function frame(now) {
   const realDt = Math.min(0.25, Math.max(0, (now - last) / 1000)); last = now;
   if (document.hidden) return;
   if (!G.frozen) {
+    G.pad?.tick(realDt);
     acc += realDt * 30;
     let n = 0;
     const t0 = performance.now();
@@ -494,11 +498,13 @@ function frame(now) {
 function step(seconds, drawIt = false) {
   G.frozen = true;
   const n = Math.round(seconds * 30);
+  if (n === 0) G.pad?.tick(1 / 30);
   if (n === 0) visuals(0); // camera and HUD catch up with input without moving the game
   const visFrom = Math.max(0, n - 150); // only the last 5 s of visuals run per update; earlier ones in one go
   if (visFrom > 0) visuals(Math.min(5, visFrom / 30));
   for (let i = 0; i < n; i++) {
     const t0 = performance.now();
+    G.pad?.tick(1 / 30);
     update();
     G.game?.fixedUpdate?.(1, true);
     const ms = performance.now() - t0; const a = G.perfStats.updMs; a.push(ms); if (a.length > 600) a.shift();

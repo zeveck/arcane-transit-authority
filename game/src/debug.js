@@ -3,12 +3,12 @@ import * as audio from './audio.js';
 import * as save from './save.js';
 import { geoHash, regionCounts, getCells } from './planet.js';
 
-export function installDebug(G, { step, perf, setQuality }) {
+export function installDebug(G, { step, perf, setQuality, input }) {
   window.__runLog = window.__runLog || [];
   const g = () => G.game;
   window.__game = {
     state: () => {
-      const base = { screen: G.screen, overlays: [...G.overlays], frozen: G.frozen, quiet: G.quiet, updates: G.updates, camera: G.cam.state(), xray: G.xrayTarget > 0.5 };
+      const base = { screen: G.screen, overlays: [...G.overlays], frozen: G.frozen, quiet: G.quiet, updates: G.updates, camera: G.cam.state(), xray: G.xrayTarget > 0.5, ...input() };
       return g()?.debugState ? { ...base, ...g().debugState() } : base;
     },
     frames: () => G.frameLog.map((x) => [...x]),

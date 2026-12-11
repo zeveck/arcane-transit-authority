@@ -320,7 +320,7 @@ export class Game {
     this.hasProgress = true;
     this.syncNetwork({ grow: e.lines });
     this.syncCity(true);
-    audio.sfx('build-rail-grow'); audio.sfx('build-confirm', { gain: 0.8 });
+    audio.sfx('build-rail-grow'); audio.sfx('build-confirm', { gain: 0.8 }); this.G.pad?.rumble(120, 0.25);
     if (e.stations?.length) audio.sfx('build-station', { gain: 0.7 });
     const first = e.lines?.[0]; const l = first != null && this.sim.lines().find((x) => x.id === first);
     if (l) setTimeout(() => audio.sfx('depart-' + l.type, { minGap: 1 }), 900);
@@ -345,7 +345,7 @@ export class Game {
   onDisasterHit(e) {
     const sfx = { meteor: 'dis-meteor', seaquake: 'dis-seaquake', caveIn: 'dis-cavein', coreFlare: 'dis-flare', solarStorm: 'dis-solar', blackout: 'dis-blackout', warpDrift: 'dis-warp-drift' }[e.disaster];
     if (sfx) audio.sfx(sfx);
-    this.G.cam.addShake(0.8);
+    this.G.cam.addShake(0.8); this.G.pad?.rumble(260, 0.6);
     this.syncNetwork();
     this.hud.disasterHit(e);
     // all clear 30 s of game time later (onTick), so pausing or speeding up doesn't desync it

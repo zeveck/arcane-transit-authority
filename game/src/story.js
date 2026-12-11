@@ -5,6 +5,7 @@ import { cellMeta } from './planet.js';
 import * as save from './save.js';
 import * as audio from './audio.js';
 import { fmtMoney } from './fmt.js';
+import { kp } from './gamepad.js';
 
 // ~10 per Charter, from the Warp Conductor (the far end of the warp is never shown: only a voice)
 export const DISPATCHES = {
@@ -115,32 +116,32 @@ const BUSY = 0.8; // step 3: a line is "genuinely busy" at this load
 const STEPS = [
   { id: 'surface', open: 0, tools: BASE_TOOLS, want: 'surface',
     cells: (m) => [m.tutorial.a, m.tutorial.b],
-    text: (k) => `Welcome, Chief Engineer! I'm Juno, your dispatcher. Let's lay your first line. <b>Click the highlighted district</b>, ${k.nm(k.m.tutorial.a)}, then the one <b>four districts beyond it</b>.`,
+    text: (k) => `Welcome, Chief Engineer! I'm Juno, your dispatcher. Let's lay your first line. ${kp(`<b>Click the highlighted district</b>, ${k.nm(k.m.tutorial.a)}, then`, `Spin the globe with {ls} until <b>the highlighted district</b>, ${k.nm(k.m.tutorial.a)}, is under the cursor. Pick it with {bottom}, then`)} the one <b>four districts beyond it</b>.`,
     cards: (k) => { const s = k.card('surface'); const cheap = s?.tags?.includes('Cheapest'); return `Look at <b>Surface</b>'s red line: the blocks it clears, and what they'd lose. ${cheap ? '<b>Cheapest here because these blocks are light.</b>' : 'These blocks are light, so clearing them is cheap.'} Over dense blocks, demolition costs more than digging. Pick <b>Surface</b>.`; },
     have: (x) => x.built.has('surface') },
   { id: 'earth', open: 60, tools: BASE_TOOLS, want: 'earth',
-    wait: 'Your first line is running! While it warms up, try <b>Ride</b>: click the yellow line, then press <kbd>C</kbd>. Any key brings you back.', waitDone: 'ride', idle: 'Watch your trains run while the line warms up.',
+    wait: `Your first line is running! While it warms up, try <b>Ride</b>: ${kp('click the yellow line, then press <kbd>C</kbd>. Any key', 'press {r1} for the line, then pick <b>Ride</b>. Any button')} brings you back.`, waitDone: 'ride', idle: 'Watch your trains run while the line warms up.',
     cells: (m) => [m.capitalCentre],
-    text: (k) => `Now connect the <b>Capital</b>: click its centre, then <b>your first station</b>. Those blocks are dense. <b>Dense? Dig.</b>`,
+    text: (k) => `Now connect the <b>Capital</b>: ${kp('click', 'pick')} its centre, then <b>your first station</b>. Those blocks are dense. <b>Dense? Dig.</b>`,
     cards: (k) => { const e = k.card('earth'), s = k.card('surface'); return e?.tags?.includes('Cheapest') ? `Under these dense blocks <b>Earth</b> is Cheapest${s ? `: Surface would cost ${k.money(s.cost)} and demolish ${s.demolishes} block${s.demolishes === 1 ? '' : 's'}` : ''}. Dense? Dig. Pick <b>Earth</b>.` : `<b>Earth</b> keeps the dense blocks standing and digs underneath. Dense? Dig. Pick <b>Earth</b>.`; },
     have: (x) => x.built.has('earth') },
   { id: 'train', open: 150, tools: T_FLOW,
-    wait: 'Press <b>Flow</b> (<kbd>O</kbd>): busy ley-rails widen and brighten, and white rings show how full each line is. When one fills up, I\'ll show you what to do.', waitDone: 'flow', idle: 'Watch the load: small hollow rings are fine, big flashing ones are full.',
+    wait: `Press <b>Flow</b> (${kp('<kbd>O</kbd>', '{top}, then Flow')}): busy ley-rails widen and brighten, and white rings show how full each line is. When one fills up, I'll show you what to do.`, waitDone: 'flow', idle: 'Watch the load: small hollow rings are fine, big flashing ones are full.',
     // opens once a line is genuinely busy (or, if none fills, 2.5 minutes later with the busiest one)
     ready: (k) => k.busiest().load >= BUSY || k.sim.s.time >= 300,
     cells: () => [],
-    text: (k) => { const b = k.busiest(); return b.load >= BUSY ? `The <b>${k.esc(b.name)}</b> is at <b>${Math.round(b.load * 100)}%</b>: it's full, and riders wait. <b>Click the line</b> and press <kbd>+</kbd> (or the + in its panel) to <b>add a train</b>.` : `Your busiest line, the <b>${k.esc(b.name)}</b>, is at <b>${Math.round(b.load * 100)}%</b>. When a line fills up, more trains carry more. Practise it: <b>click the line</b> and press <kbd>+</kbd> to <b>add a train</b>.`; },
+    text: (k) => { const b = k.busiest(); return b.load >= BUSY ? `The <b>${k.esc(b.name)}</b> is at <b>${Math.round(b.load * 100)}%</b>: it's full, and riders wait. ${kp('<b>Click the line</b> and press <kbd>+</kbd> (or the + in its panel)', '<b>Pick the line</b> (or find it with {r1}) and press its <b>+</b> with {bottom}')} to <b>add a train</b>.` : `Your busiest line, the <b>${k.esc(b.name)}</b>, is at <b>${Math.round(b.load * 100)}%</b>. When a line fills up, more trains carry more. Practise it: ${kp('<b>click the line</b> and press <kbd>+</kbd>', '<b>pick the line</b> (or find it with {r1}) and press its <b>+</b> with {bottom}')} to <b>add a train</b>.`; },
     have: (x) => x.actions.has('addTrain') },
   { id: 'sky', open: 210, tools: T_FLOW, want: 'sky',
-    wait: 'Spin the globe (drag, or the arrow keys) toward the far side: the <b>Warp Terminal</b> sits on the equator under the ring. Everything you build has to get there, one day.', waitDone: 'terminal', idle: 'That\'s the Warp Terminal. Everything has to reach it.',
+    wait: `Spin the globe (${kp('drag, or the arrow keys', '{ls}')}) toward the far side: the <b>Warp Terminal</b> sits on the equator under the ring. Everything you build has to get there, one day.`, waitDone: 'terminal', idle: 'That\'s the Warp Terminal. Everything has to reach it.',
     cells: (m) => m.tutorial.peaks,
-    text: (k) => `See the two peaks, <b>${k.nm(k.m.tutorial.peaks[0])}</b> and <b>${k.nm(k.m.tutorial.peaks[1])}</b>? Click one, then the other, and pick <b>Sky</b>: peaks are the one place nothing needs clearing, and its Sky Port joins the district below by a walkway.`,
+    text: (k) => `See the two peaks, <b>${k.nm(k.m.tutorial.peaks[0])}</b> and <b>${k.nm(k.m.tutorial.peaks[1])}</b>? ${kp('Click', 'Pick')} one, then the other, and pick <b>Sky</b>: peaks are the one place nothing needs clearing, and its Sky Port joins the district below by a walkway.`,
     cards: () => 'Between two peaks, <b>Sky</b> flies over everything: no blocks cleared, no tunnel. Pick <b>Sky</b>.',
     have: (x) => x.built.has('sky') },
   { id: 'green', open: 270, tools: T_GREEN,
-    wait: 'Up there: the <b>orbital ring</b>. Space Elevators, one day. And in the Brine\'s northern bay: <b>Atlantis</b>, the domed city under the sea. Try <b class="nw">X-ray</b> (<kbd>V</kbd>) to see your tunnels through the rock.', waitDone: 'xray', idle: 'Bores, shafts and the molten core: that\'s <span class="nw">X-ray</span>. Press <kbd>V</kbd> again to come back up.',
+    wait: `Up there: the <b>orbital ring</b>. Space Elevators, one day. And in the Brine's northern bay: <b>Atlantis</b>, the domed city under the sea. Try <b class="nw">X-ray</b> (${kp('<kbd>V</kbd>', '{r3}')}) to see your tunnels through the rock.`, waitDone: 'xray', idle: `Bores, shafts and the molten core: that's <span class="nw">X-ray</span>. Press ${kp('<kbd>V</kbd>', '{r3}')} again to come back up.`,
     cells: (m, k) => k.clearedCells(),
-    text: () => 'Demolishing makes room, and the room can grow back green. Press <kbd>G</kbd>, then <b>click a cleared district</b> (outlined green) along your Surface line to plant a park.',
+    text: () => `Demolishing makes room, and the room can grow back green. Press ${kp('<kbd>G</kbd>, then <b>click a cleared district</b>', '{top} and choose <b>Green</b>, then <b>pick a cleared district</b>')} (outlined green) along your Surface line to plant a park.`,
     have: (x) => x.actions.has('green') },
   { id: 'plan', open: 330, tools: T_XRAY, want: 'core',
     cells: (m) => [m.tutorial.a, m.terminal],
@@ -149,16 +150,16 @@ const STEPS = [
       const earth = c.earth && !c.earth.feasible ? 'Earth can\'t dig that far' : 'Earth would carry less';
       const slower = s?.feasible && core?.feasible && s.tripTime > core.tripTime ? ' for a slower line' : '';
       const surf = s?.feasible ? `Surface would flatten ${s.demolishes} block${s.demolishes === 1 ? '' : 's'}${slower}` : 'Surface can\'t get there';
-      return `The <b>Warp Terminal</b> is on the far side. ${earth}, and ${surf}. The core is the way: the most expensive thing you'll build. <b>Click your first station</b>, then the Terminal (a marker through the globe, or <b>Pick from list</b>), and press <b>Plan it</b> on <b>Through the core</b>.`;
+      return `The <b>Warp Terminal</b> is on the far side. ${earth}, and ${surf}. The core is the way: the most expensive thing you'll build. ${kp('<b>Click your first station</b>, then the Terminal (a marker through the globe, or <b>Pick from list</b>)', '<b>Pick your first station</b>, then the Terminal ({left} lists it)')}, and press <b>Plan it</b> on <b>Through the core</b>.`;
     },
     cards: (k) => { const c = k.card('core'); return c ? `<b>Through the core</b>: ${k.money(c.cost)}${c.tags?.length ? `, ${c.tags.join(' and ').replace('Most capacity', 'most capacity')}` : ''}. You have ${k.money(k.st().money)}. Press <b>Plan it</b>: its ghost stays on the globe and the chip at the top counts the money down.` : 'Press <b>Plan it</b> on the core card.'; },
     have: (x) => x.planCore || x.crossing },
   { id: 'cross', open: 0, tools: T_XRAY,
-    text: (k) => `Saved up! The chip is gold: press <b>Build</b> on it. Down a shaft, across the molten core, up the far side, and your stations start sending exports to the Terminal.`,
+    text: (k) => `Saved up! The chip is gold: ${kp('press', '{top} takes you to it; press')} <b>Build</b> on it. Down a shaft, across the molten core, up the far side, and your stations start sending exports to the Terminal.`,
     have: (x) => x.crossing },
   { id: 'quota', open: 0, tools: T_ALL,
     cells: () => [],
-    text: (k) => `Last step: meet <b>Quota I: ${k.st().quotas?.[0] ?? 90} exports a minute</b>. Add trains where Flow shows a full line, click the Throughput meter to see what limits you, and try the <b>Tech</b> tree (<kbd>T</kbd>).`,
+    text: (k) => `Last step: meet <b>Quota I: ${k.st().quotas?.[0] ?? 90} exports a minute</b>. Add trains where Flow shows a full line, ${kp('click the Throughput meter to see what limits you, and try the <b>Tech</b> tree (<kbd>T</kbd>)', 'see the limit under the Throughput meter, and try the <b>Tech</b> tree ({top}, then Tech)')}.`,
     have: () => false },
 ];
 const STEP_N = STEPS.length;
@@ -290,7 +291,7 @@ export class Story {
     const eta = rate > 0.01 ? `about ${clockOf(left / rate * 60)}` : 'a while';
     const b = k.busiest();
     const task = this.tut.sub >= 2 ? '<b>Nice:</b> more income, a shorter wait.' : b.load >= 0.9 ? `To shorten it, <b>add a train</b> to the ${k.esc(b.name)} (it's at ${Math.round(b.load * 100)}%).` : 'To shorten it, <b>connect one more district</b> to your network: more riders, more fares.';
-    const f = this.namedF ? '' : ' <kbd>F</kbd> fast-forwards time while you wait.';
+    const f = this.namedF ? '' : ` ${kp('<kbd>F</kbd>', '{l1}')} fast-forwards time while you wait.`;
     this.namedF = true;
     return `Planned! The chip at the top counts it down: ${eta} at this rate, while your exports wait at the stations. ${task}${f}`;
   }
@@ -330,8 +331,8 @@ export class Story {
   countdown() {
     const t = this.tut; const s = this.cur(); const now = this.game.sim?.s.time ?? 0;
     const left = Math.max(0, Math.ceil((t?.waiting ?? 0) - now));
-    if (left <= 0 && s?.ready) return `Waiting for a busy line: the busiest is at <b class="num">${Math.round(this.ctx().busiest().load * 100)}%</b> · <kbd>F</kbd> speeds up time`;
-    return `Next step in <b class="num">${clockOf(left)}</b> · <kbd>F</kbd> speeds up time`;
+    if (left <= 0 && s?.ready) return `Waiting for a busy line: the busiest is at <b class="num">${Math.round(this.ctx().busiest().load * 100)}%</b> · ${kp('<kbd>F</kbd>', '{l1}')} speeds up time`;
+    return `Next step in <b class="num">${clockOf(left)}</b> · ${kp('<kbd>F</kbd>', '{l1}')} speeds up time`;
   }
   /** The waiting step's suggestion was done (a Ride, Flow, the Terminal on screen). */
   interim(kind) {

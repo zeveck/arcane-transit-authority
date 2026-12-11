@@ -523,3 +523,34 @@ gh-feedback::part(backdrop) { background: rgba(5, 7, 20, 0.6); }
 #title-caption { position: fixed; left: 50%; bottom: 7vh; transform: translateX(-50%); max-width: min(720px, 90vw); padding: 8px 18px; border-radius: 10px; background: rgba(5, 7, 20, 0.72); border: 1px solid rgba(255, 210, 122, 0.5); color: #ffe3b0; font: 600 15px/1.35 var(--body); text-align: center; z-index: 21; pointer-events: none; text-wrap: balance; }
 .ride-banner { white-space: nowrap; }
 .ride-banner .btn { margin: 0 2px; white-space: nowrap; }
+
+/* ---------- a controller (gamepad.js, padplay.js): only while one is being used ---------- */
+.for-pad, .pad-b { display: none; }
+.for-keys, .pb-ic { display: contents; }
+body.pad-on .for-pad { display: inline; } body.pad-on .for-keys, body.pad-on #hud-root .tool kbd, body.pad-on #hud-root .chip kbd { display: none; }
+body.pad-on, body.pad-on * { cursor: none !important; }
+body.pad-on .pad-b, .pad-keys .pad-b { display: inline-flex; align-items: center; justify-content: center; min-width: 1.7em; height: 1.7em; padding: 0 0.4em; margin: 0 1px; border-radius: 1em; background: #0b0f26; border: 1px solid var(--edge2); color: var(--text); font: 700 11px/1 var(--body); letter-spacing: 0; white-space: nowrap; text-transform: none; vertical-align: middle; }
+.pad-keys { margin-bottom: 10px; }
+body.pad-on .topbar .icon-btn { position: relative; }
+body.pad-on .topbar .icon-btn > .pad-b, body.pad-on .tool > .pad-b { position: absolute; top: -7px; right: -7px; font-size: 9px; }
+body.pad-on .tool > .pad-b { top: -4px; right: -2px; }
+body.pad-on .disaster .row > .pad-b { align-self: center; }
+body.pad-on .rc-foot .btn { padding: 8px 9px; gap: 6px; white-space: nowrap; }
+.pad-focus { outline: 3px solid #fff !important; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(255, 217, 160, 0.55), 0 0 22px rgba(255, 217, 160, 0.6) !important; }
+.ms-chip.pad-focus .ms-goal, .ms-chip.pad-focus .ms-bonus { display: block; }
+.seg button.pad-focus, .howto-tabs .pad-focus { outline-offset: -3px; }
+body.pad-on .overlay > .panel { max-height: calc(100vh - 92px); }
+body.pad-on #setup > .panel, body.pad-on #charters > .panel { max-height: calc(100vh - 40px); }
+#pad-cursor { position: fixed; left: 0; top: 0; z-index: 24; pointer-events: none; }
+#pad-cursor i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(5, 7, 20, 0.75), 0 0 14px rgba(255, 255, 255, 0.5), inset 0 0 0 2px rgba(5, 7, 20, 0.5); }
+#pad-cursor i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(5, 7, 20, 0.75); }
+#pad-cursor.on i { border-color: var(--warm); box-shadow: 0 0 0 2px rgba(5, 7, 20, 0.75), 0 0 18px var(--warm); transform: scale(1.15); }
+#pad-cursor span { position: absolute; left: 26px; top: 14px; padding: 4px 9px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--edge2); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+#pad-legend { position: fixed; z-index: 70; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; gap: 4px 14px; padding: 5px 12px; border-radius: 10px; background: rgba(5, 7, 20, 0.82); color: var(--pale); font-size: 12.5px; pointer-events: none; white-space: nowrap; }
+#pad-legend span { display: inline-flex; align-items: center; gap: 5px; }
+#pad-legend.play { left: auto; right: 12px; bottom: 14px; transform: none; display: grid; grid-template-columns: auto auto; }
+@media (max-width: 1240px) { #pad-legend.play { grid-template-columns: auto; } #pad-legend.play span:nth-child(n+4) { display: none; } }
+@media (max-width: 1000px) { #pad-legend.play { display: none; } }
+.title-pad { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 9px; background: rgba(5, 7, 20, 0.6); color: rgba(225, 232, 250, 0.85); font-size: 13px; white-space: nowrap; }
+#pad-legend.title { bottom: 46px; }
+.pad-lost { margin: 0 0 12px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--rose); color: #ffc0cf; font-weight: 600; text-align: center; }

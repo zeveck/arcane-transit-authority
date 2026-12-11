@@ -3,6 +3,7 @@ import { icon } from './icons.js';
 import { TYPE_COLORS } from './palette.js';
 import { fmtMoney } from './fmt.js';
 import { GREEN, TRANSFER } from './tuning.js';
+import { pad, padControlsHtml, kp } from './gamepad.js';
 
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -60,9 +61,10 @@ export function renderSettings(ctx) {
         <label>Graphics</label><div class="seg" data-seg="quality"><button data-v="low" class="${s.quality === 'low' ? 'on' : ''}">Low</button><button data-v="high" class="${s.quality !== 'low' ? 'on' : ''}">High</button></div>
         <label>Screen shake</label><div class="seg" data-seg="shake"><button data-v="true" class="${s.shake ? 'on' : ''}">On</button><button data-v="false" class="${!s.shake ? 'on' : ''}">Off</button></div>
         <label>Hints</label><div class="seg" data-seg="hints"><button data-v="true" class="${s.hints ? 'on' : ''}">On</button><button data-v="false" class="${!s.hints ? 'on' : ''}">Off</button></div>
+        ${pad.seen ? `<label>Vibration</label><div class="seg" data-seg="vibration"><button data-v="true" class="${s.vibration !== false ? 'on' : ''}">On</button><button data-v="false" class="${s.vibration === false ? 'on' : ''}">Off</button></div>` : ''}
       </div>
       <h3>Controls</h3>
-      ${controlsHtml()}
+      ${controlsHtml()}${padControlsHtml()}
       <div class="row wrap" style="margin-top:18px">
         ${showReport ? `<button class="btn small" data-act="report">${icon('bug')}Report a bug</button>` : ''}
         <button class="btn small danger" data-act="reset">Reset progress</button>
@@ -153,7 +155,7 @@ export function renderHowto(ctx, pageId = 'camera') {
       <div class="howto-hero" style="background-image:url(assets/keyart/atlantis.jpg);height:120px"></div>
       <p>Surface, sky, earth, fire and deep space are open from the first term. Water and space come by tech, or free when you start in the Brine or the Ringside.</p>`;
   }
-  if (p.id === 'controls') body = `<p>Everything works with the mouse and keyboard.</p>${controlsHtml()}`;
+  if (p.id === 'controls') body = `<p>Everything works with the mouse and keyboard${pad.seen ? ', or with a controller alone' : ''}.</p>${pad.seen ? padControlsHtml() + '<h3 style="margin-top:18px">Mouse and keyboard</h3>' : ''}${controlsHtml()}`;
   const shot = p.shot ? `<img class="shot" src="assets/howto/${p.shot}.jpg" alt="" onerror="this.remove()">` : '';
   el.innerHTML = `
     <div class="panel howto-panel">
@@ -164,8 +166,8 @@ export function renderHowto(ctx, pageId = 'camera') {
         <h2 style="font-size:18px">${p.title}</h2>${body}${shot}
       </div>
       <div class="howto-foot">
-        <button class="btn small" data-act="prev" ${idx === 0 ? 'disabled' : ''}>${icon('back')}Back</button>
-        <button class="btn small" data-act="next" ${idx === HOWTO_PAGES.length - 1 ? 'disabled' : ''}>Next${icon('next')}</button>
+        <button class="btn small" data-act="prev" ${idx === 0 ? 'disabled' : ''}>${icon('back')}Back${kp('', '{l1}')}</button>
+        <button class="btn small" data-act="next" ${idx === HOWTO_PAGES.length - 1 ? 'disabled' : ''}>${kp('', '{r1}')}Next${icon('next')}</button>
         <span class="spacer"></span>
         ${ctx.canReplayTutorial() ? '<button class="btn small" data-act="tutorial">Replay Tutorial</button>' : ''}
         <button class="btn small center" data-act="back">Done</button>

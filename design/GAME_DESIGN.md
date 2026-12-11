@@ -428,31 +428,33 @@ Landscape on phones (a management game around a globe needs the width): a "turn 
 
 **Camera:** orbit camera around the globe, from whole planet to district. Tilt follows zoom automatically (straight down at planet zoom, tilted toward the horizon when close). Selecting something flies the camera to it. Camera and UI animations run on **render time**, never on game time.
 
-| Action | Keyboard and mouse | Touch |
-|---|---|---|
-| Spin the globe | left-drag on empty space, or arrow keys / WASD (5° per press) | one-finger drag |
-| Zoom | mouse wheel, or + / − | pinch |
-| Tilt (manual) | right-drag, or Q / E | automatic with zoom (no two-finger tilt, so it never fights pinch) |
-| Select (station, line, cell) | left-click | tap |
-| **Build a route** | Route tool (R, the default): click A, click B, pick a card (click again or Enter) | tap A, tap B, tap a card to preview, tap again (or Build) |
-| Card details | click the card's expand arrow, or Tab | tap the expand arrow |
-| Pick a far place from a list | Places (/) | the Places button |
-| Place a station by hand | Station tool (B, or More menu), pick a kind, click a lit cell | More menu (or long-press Route) → Station |
-| Add or remove trains | select a line, + / − | the same |
-| **Ride a train** | select a line, C (any input exits) | Ride in the line panel (tap exits) |
-| Demolish | X, click a cell or drag across cells | tap the tool, tap a cell, or tap start and end |
-| Green | G, pick, click a cleared cell | the same |
-| Disaster: Brace / Reroute | buttons on the banner (or 1 / 2 while it shows) | banner buttons |
-| X-ray | V | X-ray button |
-| Flow overlay | O | Flow button |
-| Layer filter | Shift+1 to 7 toggle each layer | layer chips (in the X-ray bar) |
-| Tech tree | T | Tech |
-| Milestones | K | the milestone chips |
-| Game speed | Space pause/resume; F cycles 1x / 2x / 4x | **pause button** and speed button (both in the top bar) |
-| Undo (10 s) | Ctrl+Z / U | the Undo toast button |
-| Cancel the current tool or selection | Esc or right-click | the X on the tool banner |
-| Pause menu | Esc with nothing active, or P | the menu button |
-| Mute | M | button in the pause menu and on the title |
+| Action | Keyboard and mouse | Touch | Gamepad (PlayStation names) |
+|---|---|---|---|
+| Spin the globe | left-drag on empty space, or arrow keys / WASD (5° per press) | one-finger drag | left stick (the globe turns under a cursor in the middle of the view); d-pad jumps to the next station, peak or dome that way |
+| Zoom | mouse wheel, or + / − | pinch | R2 in, L2 out |
+| Tilt (manual) | right-drag, or Q / E | automatic with zoom (no two-finger tilt, so it never fights pinch) | right stick up / down |
+| Select (station, line, cell) | left-click | tap | ✕ on what's under the cursor; R1 next line |
+| **Build a route** | Route tool (R, the default): click A, click B, pick a card (click again or Enter) | tap A, tap B, tap a card to preview, tap again (or Build) | ✕ on A, ✕ on B, then up / down through the cards and ✕ to build (□ plans it, ○ cancels) |
+| Card details | click the card's expand arrow, or Tab | tap the expand arrow | △ on a card |
+| Pick a far place from a list | Places (/) | the Places button | □ |
+| Place a station by hand | Station tool (B, or More menu), pick a kind, click a lit cell | More menu (or long-press Route) → Station | △ to the buttons, More, Station tool, a kind; then ✕ on a lit cell |
+| Add or remove trains | select a line, + / − | the same | R1 (or pick the line): the + and − in its panel |
+| **Ride a train** | select a line, C (any input exits) | Ride in the line panel (tap exits) | Ride in the line's panel (any button exits) |
+| Demolish | X, click a cell or drag across cells | tap the tool, tap a cell, or tap start and end | △ to the buttons, Demolish; ✕ on a cell, or hold ✕ and move the stick across cells |
+| Green | G, pick, click a cleared cell | the same | △ to the buttons, Green, a kind; ✕ on a cleared cell |
+| Disaster: Brace / Reroute | buttons on the banner (or 1 / 2 while it shows) | banner buttons | △ goes straight to the banner's buttons |
+| X-ray | V | X-ray button | R3 |
+| Flow overlay | O | Flow button | △ to the buttons, Flow |
+| Layer filter | Shift+1 to 7 toggle each layer | layer chips (in the X-ray bar) | △ to the buttons, More |
+| Tech tree | T | Tech | △ to the buttons, Tech |
+| Milestones | K | the milestone chips | △ to the buttons, then left to the cards |
+| Game speed | Space pause/resume; F cycles 1x / 2x / 4x | **pause button** and speed button (both in the top bar) | Create pauses the clock; L1 cycles the speed |
+| Undo (10 s) | Ctrl+Z / U | the Undo toast button | L3 |
+| Cancel the current tool or selection | Esc or right-click | the X on the tool banner | ○ |
+| Pause menu | Esc with nothing active, or P | the menu button | Options |
+| Mute | M | button in the pause menu and on the title | in the pause menu and on the title |
+
+Menus on a controller: the stick or d-pad moves a bright highlight, ✕ presses, ○ goes back, L1 / R1 turn pages, the right stick scrolls. The controller goes through the same tap, drag, key and back handlers as the mouse and keyboard, so every rule is the same.
 
 **Picking** (one function for mouse and touch), in order: HUD element → station markers within 24 px of the tap (projected to screen) → ley-rail sample points (the same path samples the rails are drawn from) of the visible layers within 16 px → the cell under the ray (ray-sphere). **Occlusion:** a station marker or rail sample is pickable only if the camera ray reaches it before hitting the ground sphere (radius 100; radius 94, the sea floor, for water rail samples and Sea Stations, so the see-through sea never blocks them). Sky arcs, elevator cables and the ring beyond the limb still count, because the ray reaches them first; far-side samples never steal a tap. In X-ray only the clipped-in layers (earth bores and shafts, the core, fire rails) skip the test, and only the shown layers are pickable; the far-side station markers the Route tool shows after the first tap are drawn and picked as HUD markers. `project()` (Debug hook) uses the same visible rule for cells, stations and rail samples. A cell with a multi-layer interchange opens the interchange panel with one tab per layer. Every line and station is also in the Places list, so nothing needs a precise tap.
 

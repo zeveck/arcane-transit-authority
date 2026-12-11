@@ -4,7 +4,7 @@
 
 You're the Chief Engineer of the Arcane Transit Authority on Oikumene, a planet covered pole to pole in one glittering neon city. There's no room left for a single new rail, so you go over it, under it and straight through it: pick two places, compare the route cards, and watch a glowing ley-rail draw itself across the rooftops, between mountain peaks, along the sea floor, through the rock, through the molten core or around the orbital ring. Every export you move rides a deep space train to the Homeworld at the heart of the galaxy.
 
-**[▶ Play Arcane Transit Authority](https://arcanetransitauthority.synapticnoise.com/)** in your browser. No install. Made for a computer, with keyboard and mouse.
+**[▶ Play Arcane Transit Authority](https://arcanetransitauthority.synapticnoise.com/)** in your browser. No install. Made for a computer, with keyboard and mouse or a controller.
 
 ![The title screen: Oikumene and its glowing lines](media/screenshots/title.jpg)
 
@@ -35,6 +35,7 @@ Play a **term** under one of six Homeworld Charters, each with its own mandate a
 - **Time:** Space pauses, F cycles 1x / 2x / 4x. Ctrl+Z (or U) undoes your last build for 10 seconds.
 - **Pause and save:** Esc or P. Save to a slot or load one from the pause menu; Continue and Load are on the title too. **Mute:** M.
 - The Throughput meter at the top says what's limiting your exports; click the Limit chip under it to see it.
+- **Controller:** plug in a PS5 controller (USB or Bluetooth) and press any button; it works best in Chrome or Edge, and Xbox and other controllers work too. The left stick spins the globe under the cursor and the d-pad jumps between stations and places; ✕ picks A, then B, then builds the route card you choose (□ plans it); ○ goes back. △ moves to the buttons (a disaster's first), □ is the Places list, R1 the next line and its trains, L1 the speed, Create pauses the clock, L2 / R2 zoom, the right stick tilts, L3 is undo, R3 is X-ray and Options is the pause menu.
 - Found a bug? Pause and pick "Report a bug", or press Ctrl+Shift+F (you'll need a GitHub account).
 
 The first New Term is a tutorial with Juno, your dispatcher. A term ends when you meet Quota III (or the Audit deadline passes, or you go bankrupt). Merits, unlocks and settings are saved in your browser, and every term in progress has its own autosave.
