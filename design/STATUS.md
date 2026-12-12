@@ -43,6 +43,7 @@
 37. (change) `Two other notes. It's slightly odd that the first time through the Surface route is the cheapest option. If you always just demolish buildings for the cheapest route, why do the rest? We don't want to "show off the game's best moment" five minutes in. It SHOULD be expensive. It almost feels like something you'd want a small project planning concept for, but that's probably too much. It feels like this prices should be in billions of dollars or something to fit the cost of leveling blocks of buildings and boring through earth, setting up magickal trains, etc. Consider, improve, and publish.`
 38. (fix, 2026-12-08) `/gamegen:gamegen --fix all --publish --no-confirm --out arcane-transit-authority` — #1: The Conductor announces first exports before anything reaches the Terminal (https://github.com/zeveck/arcane-transit-authority/issues/1)
 39. (change, 2026-12-11) `--gamepad` (the owner: "Do --gamepad everywhere")
+40. (fix, 2026-12-12) `--fix #2 --publish --no-confirm` — #2: The phone notice says the game is built only for a mouse and keyboard (https://github.com/zeveck/arcane-transit-authority/issues/2)
 
 ## Settings
 
@@ -80,4 +81,5 @@
 - [x] 9. Wrap up: social card + GitHub preview + 8 README screenshots; README with the making-of; Pages workflow; published 2026-11-21 at https://arcanetransitauthority.synapticnoise.com (repo zeveck/arcane-transit-authority, public; DNS CNAME added at GoDaddy; HTTPS on); added to the top of synapticnoise.com; plans card → Published with Plan/Design/Art/Play; shared design page updated (claude.ai link unchanged).
 - [x] Request 38 (fix #1, 2026-12-08): the Conductor's first-exports line waits for exports a player's line carried to the Terminal (s.stats.lineExports, s.exportsAnnounced; old saves count it as said; both kept out of hash()). 698a8b4. Node replay of all 7 solutions: hashes match; line now at 630 s in Charter I (was 30 s), 60–90 s elsewhere. Fresh review: no defects. pages.yml moved to the two-job template. Published; issue closed by the push.
 - [x] Request 39 (change, 2026-12-11): the whole game on a controller alone (`game/src/gamepad.js`, `game/src/padplay.js`): a cursor in the middle of the globe, spun under by the stick, jumped between places by the d-pad, picking through the game's own tap(). All 7 recorded terms replayed by pretend controller and again by mouse and keyboard: every hash matches.
+- [x] Request 40 (fix #2, 2026-12-12): the "Made for a computer" notice now says it's played "with a mouse and keyboard or a controller" (main.js). Text-only proof: the notice shown at 390x844 and 844x390, fits with both buttons. It doesn't claim a controller works on a phone, which can't be tested here.
 - [x] Published request 39 (2026-12-11).

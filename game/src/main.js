@@ -187,7 +187,7 @@ function toTitle(fromLoading = false) {
     const ld = $('#loading'); ld.classList.add('out');
     setTimeout(() => { ld.hidden = true; clearInterval(kaTimer); }, 850);
     window.otherDevices?.show?.({ kind: 'desktop-only', key: 'arcane-transit-authority', heading: 'Made for a computer',
-      text: 'Arcane Transit Authority is built for a mouse and keyboard. On a phone or tablet you can spin the planet and look around, but building a network needs a computer.',
+      text: 'Arcane Transit Authority is built for a computer, played with a mouse and keyboard or a controller. On a phone or tablet you can spin the planet and look around, but building a network needs a computer.',
       main: 'Send link to yourself', quiet: 'Look around anyway', copied: 'Link copied', shared: 'Link sent', onClose: () => audio.unlockAudio() });
   }
 }
