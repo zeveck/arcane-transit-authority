@@ -37,7 +37,7 @@ export class PadPlay {
     this.legend = el('pad-legend');
     onPadChange((v) => { if (v) this.lostNote(false); else this.rest(); });
     addEventListener('keydown', () => this.lostNote(false), true);
-    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches || /Windows NT/.test(navigator.userAgent)) {
       this.note = document.createElement('p'); this.note.className = 'title-pad'; this.note.textContent = 'Controller? Press any button';
       $('#title').append(this.note);
     }
