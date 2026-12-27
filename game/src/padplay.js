@@ -32,6 +32,7 @@ export class PadPlay {
     this.last = ''; this.openedAt = 0;
     this.offY = 0; this.under = null; this.lookAt = 0; this.still = 1; this.wiping = null;
     this.lost = false;
+    this.createDown = false;        // Create went down, and hasn't opened "Report a bug"
     const el = (id, html = '') => { const d = document.createElement('div'); d.id = id; d.hidden = true; d.innerHTML = html; d.setAttribute('aria-hidden', 'true'); document.body.append(d); return d; };
     this.cursor = el('pad-cursor', '<i></i><span></span>');
     this.legend = el('pad-legend');
@@ -52,6 +53,10 @@ export class PadPlay {
   tick(dt) {
     this.t += dt * 1000;
     const r = pad.poll(this.t);
+    // Create acts as it's let go: held for a second, it opens "Report a bug" instead (vendor/report.js)
+    if (r.pressed.includes(CREATE)) { this.createDown = true; r.pressed = r.pressed.filter((i) => i !== CREATE); }
+    if (r.lost || window.gameReport?.isOpen?.() || window.otherDevices?.isOpen?.()) this.createDown = false;
+    else if (this.createDown && !pad.held[CREATE]) { this.createDown = false; r.pressed.push(CREATE); }
     if (r.lost && padOn()) {
       setPadOn(false);
       if (this.G.screen === 'play') this.G.openPause();
@@ -63,7 +68,7 @@ export class PadPlay {
     const was = padOn();
     if (r.used) setPadOn(true);
     if (!padOn()) return;
-    if (!was) { r.pressed = []; r.dir = r.dpad = null; } // taking over from the mouse only shows where it is
+    if (!was) { r.pressed = []; r.dir = r.dpad = null; this.createDown = false; } // taking over from the mouse only shows where it is
     if (window.otherDevices?.isOpen?.()) { if (r.button) window.otherDevices.dismiss(); pad.waitLetGo = true; return; }
     if (window.gameReport?.isOpen?.()) { if (r.pressed.includes(CIRCLE)) window.gameReport.close(); pad.waitLetGo = true; return; }
     // one way in for every input, as the mouse and keyboard have: sound, a ride left, the title's ride ended

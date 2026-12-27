@@ -34,6 +34,31 @@
     fb.open?.();
   }, true);
 
+  // Holding Create (standard button 8: View on Xbox, - on Nintendo) for a
+  // second opens the report too, in a game with controller support (the form's
+  // `gamepad` attribute): from anywhere, even mid-level. Read here, in its own
+  // loop from the page's start, so it works when the game is stuck or never
+  // started. Only standard controllers: on others, 8 may be any button.
+  const HOLD = 1000;
+  let heldSince = 0;
+  function watchPad(now) {
+    requestAnimationFrame(watchPad);
+    const fb = form();
+    if (!fb?.hasAttribute('gamepad')) return;
+    let held = false;
+    try { held = Array.from(navigator.getGamepads() || []).some((p) => p?.mapping === 'standard' && p.buttons[8]?.pressed); } catch {}
+    if (!held) { heldSince = 0; return; }
+    // -1: it's opened (or was held while open): nothing more until it's let go.
+    if (heldSince === -1 || !fb.getAttribute('repo')) return;
+    if (fb.isOpen) { heldSince = -1; return; }
+    if (!heldSince) { heldSince = now; return; }
+    if (now - heldSince < HOLD) return;
+    heldSince = -1;
+    call(hooks.pause);
+    fb.open?.();
+  }
+  if (typeof navigator !== 'undefined' && navigator.getGamepads) requestAnimationFrame(watchPad);
+
   let wired = false;
   function wire() {
     const fb = form();
@@ -43,12 +68,13 @@
     fb.getContext = () => {
       const s = call(hooks.state) ?? {};
       return {
-        game: flat(hooks.game),
+        game: flat(hooks.game || document.title),
         address: location.origin + location.pathname,
         updated: document.lastModified,
         build: window.desktop ? `desktop app (${window.desktop.platform})` : 'web',
         browser: navigator.userAgent,
-        screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}x`,
+        // No @: "@2x" is somebody's GitHub name.
+        screen: `${innerWidth}x${innerHeight}, ${devicePixelRatio}x`,
         input: flat(s.input),
         state: flat(JSON.stringify(s)),
         errors: errors.join(' | ') || 'none',
@@ -56,12 +82,18 @@
     };
     // In the desktop app window.open returns nothing, which would read as blocked.
     if (window.desktop) fb.openLink = (url) => { window.open(url, '_blank'); return true; };
+    // Electron has the speech API but no service behind it, so no Speak button there.
+    if (window.desktop && fb.hasAttribute('voice')) fb.removeAttribute('voice');
     fb.addEventListener('gh-feedback:open', () => call(hooks.releaseAll));
     // iPhones won't type into a box the page's no-select styles reach.
     const css = document.createElement('style');
     css.textContent = 'gh-feedback { -webkit-user-select: text; user-select: text; touch-action: auto; }';
     document.head.append(css);
   }
+
+  // Without waiting for the game: a report from one that never started still
+  // has its details and errors.
+  addEventListener('DOMContentLoaded', () => wire(), { once: true });
 
   window.gameReport = {
     // game: its name; key: its save-key prefix; visibility: 'on' or 'hidden';
@@ -79,9 +111,6 @@
         } catch {}
       }
       hooks.remembered = () => stored(key) === '1';
-      if (wired) return;
-      // The game may start before the <gh-feedback> element is in the page.
-      if (!form()) { addEventListener('DOMContentLoaded', () => wire(), { once: true }); return; }
       wire();
     },
     // Whether the menus show "Report a bug": call it each time they draw.

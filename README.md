@@ -36,7 +36,7 @@ Play a **term** under one of six Homeworld Charters, each with its own mandate a
 - **Pause and save:** Esc or P. Save to a slot or load one from the pause menu; Continue and Load are on the title too. **Mute:** M.
 - The Throughput meter at the top says what's limiting your exports; click the Limit chip under it to see it.
 - **Controller:** plug in a PS5 controller (USB or Bluetooth) and press any button; it works best in Chrome or Edge, and Xbox and other controllers work too. The left stick spins the globe under the cursor and the d-pad jumps between stations and places; ✕ picks A, then B, then builds the route card you choose (□ plans it); ○ goes back. △ moves to the buttons (a disaster's first), □ is the Places list, R1 the next line and its trains, L1 the speed, Create pauses the clock, L2 / R2 zoom, the right stick tilts, L3 is undo, R3 is X-ray and Options is the pause menu.
-- Found a bug? Pause and pick "Report a bug", or press Ctrl+Shift+F (you'll need a GitHub account).
+- Found a bug? Pause and pick "Report a bug", press Ctrl+Shift+F, or hold Create on a controller for a second.
 
 The first New Term is a tutorial with Juno, your dispatcher. A term ends when you meet Quota III (or the Audit deadline passes, or you go bankrupt). Merits, unlocks and settings are saved in your browser, and every term in progress has its own autosave.
 

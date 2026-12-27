@@ -31,6 +31,21 @@ export function familyOf(id) {
       : /054c|dualsense|dualshock|playstation|wireless controller/i.test(id) ? 'ps' : 'xbox';
 }
 
+// The controller in use: the last one with a button down or a stick moved. Some computers list a controller twice,
+// the first a copy that never changes.
+let padIndex = null;
+const lastAxes = {};
+function activePad() {
+  let pads = [];
+  try { pads = [...(navigator.getGamepads?.() || [])].filter((p) => p?.connected); } catch { /* not allowed here */ }
+  // a stick counts when it moves, not where it rests (one can rest off-center)
+  const used = pads.find((p) => p.buttons.some((b) => b.pressed)
+    || p.axes.some((a, i) => Math.abs(a - (lastAxes[p.index]?.[i] ?? a)) > 0.5));
+  for (const p of pads) if (!lastAxes[p.index] || p === used) lastAxes[p.index] = [...p.axes];
+  if (used) padIndex = used.index;
+  return pads.find((p) => p.index === padIndex) || pads[0] || null;
+}
+
 export const pad = {
   id: '', family: 'xbox', standard: true, connected: false, seen: false,
   x: 0, y: 0, rx: 0, ry: 0, l2: 0, r2: 0,   // the sticks (dead zone taken out) and the triggers
@@ -41,8 +56,7 @@ export const pad = {
    *  d-pad) and the d-pad's alone, whether it was used at all, and whether it has just gone. */
   poll(ms) {
     const out = { pressed: [], dir: null, dpad: null, used: false, button: false, lost: false };
-    let p = null;
-    try { for (const q of navigator.getGamepads?.() || []) if (q && q.connected) { p = q; break; } } catch { /* not allowed here */ }
+    const p = activePad();
     if (!p) {
       out.lost = this.connected;
       this.connected = false; this.held = []; this.stick = null; this.x = this.y = this.rx = this.ry = this.l2 = this.r2 = 0;
@@ -85,7 +99,7 @@ export const pad = {
 
 export function rumble(ms, strength) {
   try {
-    for (const q of navigator.getGamepads?.() || []) if (q && q.connected) { q.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strength, weakMagnitude: strength * 0.6 })?.catch?.(() => {}); return; }
+    activePad()?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strength, weakMagnitude: strength * 0.6 })?.catch?.(() => {});
   } catch { /* not supported */ }
 }
 
@@ -146,7 +160,7 @@ export const PAD_CONTROLS = [
   ['{rs}', 'Tilt; in menus, scroll'],
   ['{l1}', 'Game speed 1x / 2x / 4x'],
   ['{r1}', 'Next line: its trains, Ride and repairs'],
-  ['{create}', 'Pause / resume the clock'],
+  ['{create}', 'Pause / resume the clock; hold it to report a bug'],
   ['{l3}', 'Undo (within 10 s): press the left stick in'],
   ['{r3}', 'X-ray: press the right stick in'],
   ['{options}', 'Pause menu'],
